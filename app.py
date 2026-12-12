@@ -491,9 +491,10 @@ elif page == "PV Generation Forecast":
         st.cache_data.clear()
 
         st.info(
-            "To generate updated predictions, run "
-            "forecast_capiz.py in PowerShell, then reload this page."
-        )
+"The PV forecast is automatically generated daily "
+"by GitHub Actions at 6:00 AM Philippine time. "
+"Reload the dashboard after the workflow completes "
+"to view the latest predictions."        )
 
     forecast = load_forecast()
 
