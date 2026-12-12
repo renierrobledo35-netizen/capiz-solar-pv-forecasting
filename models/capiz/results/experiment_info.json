@@ -1,0 +1,28 @@
+{
+    "location": "Roxas City, Capiz, Philippines",
+    "dataset": "data\\processed\\capiz_daily_model_dataset.csv",
+    "total_records": 353,
+    "training_records": 282,
+    "testing_records": 71,
+    "training_start": "2024-11-01",
+    "training_end": "2025-08-14",
+    "testing_start": "2025-08-15",
+    "testing_end": "2025-10-25",
+    "target": "daily_pv_generation_kWh",
+    "features": [
+        "ALLSKY_SFC_SW_DWN",
+        "T2M",
+        "T2M_MAX",
+        "T2M_MIN",
+        "RH2M",
+        "WS10M",
+        "PRECTOTCORR"
+    ],
+    "split_method": "Chronological 80:20",
+    "random_state": 42,
+    "metrics": [
+        "MAE",
+        "RMSE",
+        "R2"
+    ]
+}

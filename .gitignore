@@ -1,0 +1,8 @@
+﻿.venv/
+__pycache__/
+*.py[cod]
+.streamlit/secrets.toml
+archive/
+data/raw/
+models/capiz/five_day_experiment/
+app.py.backup
