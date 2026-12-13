@@ -4,7 +4,7 @@ from pathlib import Path
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-
+from streamlit_autorefresh import st_autorefresh
 
 # --------------------------------------------------
 # PAGE CONFIGURATION
@@ -22,6 +22,20 @@ RESULTS_DIR = BASE_DIR / "models" / "capiz" / "results"
 FORECAST_PATH = (
     BASE_DIR / "models" / "capiz" / "forecast"
     / "open_meteo_forecast.csv"
+)
+
+# GitHub repository forecast CSV
+GITHUB_FORECAST_URL = (
+    "https://raw.githubusercontent.com/"
+    "renierrobledo35-netizen/"
+    "capiz-solar-pv-forecasting/"
+    "main/models/capiz/forecast/open_meteo_forecast.csv"
+)
+
+# Automatically rerun dashboard every 5 minutes
+st_autorefresh(
+    interval=5 * 60 * 1000,
+    key="forecast_auto_refresh"
 )
 
 
@@ -53,16 +67,25 @@ def load_data():
     return generation, model_data, predictions, metrics
 
 
+@st.cache_data(ttl=300)
 def load_forecast():
-    if not FORECAST_PATH.exists():
+    try:
+        forecast = pd.read_csv(
+            GITHUB_FORECAST_URL,
+            parse_dates=["date"]
+        )
+        return forecast.sort_values("date")
+    except Exception as error:
+        st.warning(
+            f"Unable to retrieve the latest GitHub forecast: {error}"
+        )
+        if FORECAST_PATH.exists():
+            forecast = pd.read_csv(
+                FORECAST_PATH,
+                parse_dates=["date"]
+            )
+            return forecast.sort_values("date")
         return None
-
-    forecast = pd.read_csv(
-        FORECAST_PATH,
-        parse_dates=["date"]
-    )
-
-    return forecast.sort_values("date")
 
 
 try:
@@ -486,18 +509,13 @@ elif page == "PV Generation Forecast":
         "Open-Meteo forecasted weather parameters."
     )
 
-    if st.button("Refresh Forecast", type="primary"):
-
-        st.cache_data.clear()
-
-        st.info(
-"The PV forecast is automatically generated daily "
-"by GitHub Actions at 6:00 AM Philippine time. "
-"Reload the dashboard after the workflow completes "
-"to view the latest predictions."        )
+    st.caption(
+        "Forecast data is automatically updated daily "
+        "by GitHub Actions at 6:00 AM Philippine time. "
+        "The dashboard refreshes every 5 minutes."
+    )
 
     forecast = load_forecast()
-
     prediction_columns = {
         "MLP": "MLP_prediction_kWh",
         "XGBoost": "XGBoost_prediction_kWh",
