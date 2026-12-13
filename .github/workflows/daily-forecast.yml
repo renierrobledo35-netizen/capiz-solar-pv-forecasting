@@ -1,3 +1,4 @@
+
 name: Daily Solar PV Forecast
 
 on:
@@ -20,6 +21,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -36,7 +39,7 @@ jobs:
       - name: Generate five-day forecast
         run: python forecast_capiz.py
 
-      - name: Commit updated forecast
+      - name: Commit and synchronize forecast
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -47,5 +50,8 @@ jobs:
             echo "No forecast changes to commit."
           else
             git commit -m "Update daily solar PV forecast"
-            git push
+
+            git pull --rebase origin main
+
+            git push origin main
           fi
